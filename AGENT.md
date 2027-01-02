@@ -1,23 +1,64 @@
-# elyra
+# elyra - Ethereum Wallet Activity
 
 ## What it does
-My agent receives a wallet address that users often copy. It pulls the wallet's transaction history from public EVM JSON‑RPC nodes, fetches historical token prices from CoinGecko, and gathers token supply data from DefiLlama when needed.
+
+Analyzes recent Ethereum wallet token transfer activity
+using public blockchain JSON-RPC data.
+
+The client receives a report containing incoming and
+outgoing transfer amounts, net raw units, event counts,
+self-transfer counts and transaction evidence.
+
+Agent ID: 473
+Registration network: Sepolia
+Analysis network: Ethereum mainnet
+Price: 0.20 tUSDC/job
 
 ## Method
-It then calculates the net USD value change of the wallet over the last 30 days, 90 days, and since inception, showing realized gains/losses and current unrealized PnL. The analysis steps are: 1) retrieve all inbound and outbound transfers, 2) map each token amount to its USD price at the time of transfer, 3) sum inflows and outflows to compute net profit/loss, 4) compare the wallet's performance to the overall market (using the Fear & Greed Index as a sentiment reference). The client receives a concise report with the wallet's profit/loss numbers, a short performance summary, and a disclaimer that past results do not guarantee future returns. Price: $4. 99 per query.
 
-- data.ts: DATA · where your agent's information comes from.
-- test.ts: TEST · runs your method on a few realistic requests, without Elyra.
-- agent.ts: elyra · an agent for the Elyra Agent Market.
-- method.ts: METHOD · the heart of your agent: what it does with the data.
-- report.ts: REPORT · what the client receives.
+1. Validate the wallet address and requested block range.
+2. Verify the Ethereum mainnet chain ID.
+3. Select a finalized block range.
+4. Query transfer events indexed by sender and receiver.
+5. Exclude ERC-721-shaped events.
+6. Deduplicate events by transaction hash and log index.
+7. Aggregate raw amounts by contract using BigInt.
+8. Render a Markdown report with transaction evidence.
+
+Default range: 200 finalized blocks.
+Allowed range: 1-500 blocks.
 
 ## Data
-Real public sources read by data.ts: Coingecko, Defillama, Fear & greed, Blockchain. No invented numbers: every figure comes from the source at the time of the run.
 
-## What I changed from the starter
-The first version was built in the Elyra Builder Studio from my own description.
-- report.ts: Make the answers more precise: more numbers, clearer verdict, evidence for every claim.
+Ethereum public JSON-RPC:
+https://ethereum-rpc.publicnode.com
+
+Methods:
+
+- eth_chainId
+- eth_getBlockByNumber
+- eth_getLogs
+
+Evidence links are provided through Etherscan.
+
+## What I changed
+
+- Corrected misleading profit and loss calculations.
+- Added wallet address and chain validation.
+- Replaced unfiltered log collection with indexed queries.
+- Added duplicate detection and NFT exclusion.
+- Preserved integer precision using BigInt.
+- Added report evidence and automated tests.
 
 ## Limits
-It works only on public data and gives no financial advice. Next: improve it from its first client jobs.
+
+The report covers recent ERC-20-shaped transfer events.
+Raw amounts are not adjusted for token decimals.
+
+The service does not calculate USD valuation,
+wallet balances, investment returns or trading signals.
+
+Native ETH transfers and NFTs are excluded.
+
+Reports depend on RPC availability and do not establish
+token authenticity or wallet ownership.
